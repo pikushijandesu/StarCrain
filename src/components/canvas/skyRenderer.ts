@@ -3472,8 +3472,14 @@ export function renderSkyCanvas(args: SkyRenderArgs): void {
 
     // Selection reticle
     if (selectedObject) {
-      const sp =
-        params.mode === "star_chart"
+      const vec = selectedObject.j2000_vec;
+      const projectedCatalog = vec && projectJ2000UnitVec(
+        vec[0], vec[1], vec[2], mJ2000ToEnu, mJ2000ToApp, skyPCtx,
+        panel, isChart, refractionEnabled, canCullHorizon, scratch,
+      );
+      const sp = projectedCatalog
+        ? { x: scratch[0], y: scratch[1], visible: true, panel }
+        : vec ? null : params.mode === "star_chart"
           ? projectEqToScreen(selectedObject.ra_deg, selectedObject.dec_deg, location.lat_deg, frame.last_deg, pCtx)
           : projectHorToScreen(selectedObject.az_deg, selectedObject.alt_deg, pCtx, panel);
       if (sp && sp.visible && sp.panel === panel) {

@@ -1721,7 +1721,7 @@ export const useSkyStore = create<SkyState>((set, get) => ({
             refraction: s.refractionEnabled,
           },
         });
-        set({ selectedObject: picked, selectedObjectDetails: null, picking: false });
+        set({ selectedObject: picked ? { ...picked, j2000_vec: local.j2000Vec } : null, selectedObjectDetails: null, picking: false });
         if (picked) {
           void get().fetchSelectedDetails();
         }
@@ -1755,6 +1755,17 @@ export const useSkyStore = create<SkyState>((set, get) => ({
   },
 
   selectObject: (obj, center = true) => {
+    const mat = get().skyFrame?.j2000_to_apparent_matrix;
+    if (!obj.j2000_vec && mat && (obj.kind === "star" || obj.kind === "dso")) {
+      const ra = obj.ra_deg * Math.PI / 180;
+      const dec = obj.dec_deg * Math.PI / 180;
+      const a = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
+      obj = { ...obj, j2000_vec: [
+        mat[0][0] * a[0] + mat[1][0] * a[1] + mat[2][0] * a[2],
+        mat[0][1] * a[0] + mat[1][1] * a[1] + mat[2][1] * a[2],
+        mat[0][2] * a[0] + mat[1][2] * a[1] + mat[2][2] * a[2],
+      ] };
+    }
     set({ selectedObject: obj, selectedObjectDetails: null });
     if (center) {
       get().centerOnSkyCoords(obj.ra_deg, obj.dec_deg, obj.az_deg, obj.alt_deg);

@@ -10,6 +10,13 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_ENTRIES: ChangelogRelease[] = [
   {
+    version: "0.6.3",
+    date: "2027-01-01",
+    kind: "fix",
+    title: "星の選択位置を修正",
+    items: ["選択マーカーを星の描画と同じ座標変換で表示し、位置ずれを修正しました。"],
+  },
+  {
     version: "0.6.2",
     date: "2027-01-01",
     kind: "fix",

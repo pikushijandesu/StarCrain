@@ -434,6 +434,8 @@ export interface SkyStaticAssets {
 }
 
 export interface PickedObject {
+  /** Catalog direction used by the renderer, in J2000 coordinates. */
+  j2000_vec?: [number, number, number];
   kind: "sun" | "moon" | "planet" | "dwarf_planet" | "comet" | "star" | "dso";
   id: string;
   name_ja: string;

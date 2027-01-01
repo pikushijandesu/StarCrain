@@ -22,7 +22,7 @@ const RAD2DEG = 180 / Math.PI;
 
 export type LocalPickMatch =
   | { source: "body"; picked: PickedObject }
-  | { source: "catalog"; kind: "star" | "dso"; index: number; angularSepDeg: number };
+  | { source: "catalog"; kind: "star" | "dso"; index: number; angularSepDeg: number; j2000Vec: [number, number, number] };
 
 function raDecToUnitVec(raDeg: number, decDeg: number): [number, number, number] {
   const ra = raDeg * DEG2RAD;
@@ -273,6 +273,7 @@ export function pickSkyObjectLocal(args: {
             kind: "star",
             index: catalogIdx,
             angularSepDeg: sepDeg,
+            j2000Vec: [vx, vy, vz],
           };
         }
       }
@@ -321,6 +322,7 @@ export function pickSkyObjectLocal(args: {
             kind: "dso",
             index: ids[i],
             angularSepDeg: sepDeg,
+            j2000Vec: [vx, vy, vz],
           };
         }
       }
