@@ -8,7 +8,7 @@ use crate::engine::comet_db::CometDb;
 
 #[cfg(desktop)]
 #[tauri::command]
-fn detach_panel(app: tauri::AppHandle, panel: String) -> Result<(), String> {
+async fn detach_panel(app: tauri::AppHandle, panel: String) -> Result<(), String> {
     if !panel.chars().all(|c| c.is_ascii_lowercase() || c == '_') || panel.is_empty() {
         return Err("Invalid panel".into());
     }
@@ -16,9 +16,12 @@ fn detach_panel(app: tauri::AppHandle, panel: String) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(&label) {
         return window.set_focus().map_err(|e| e.to_string());
     }
+    let panel_init = format!("window.__STARCRANE_PANEL__ = '{panel}';");
     tauri::WebviewWindowBuilder::new(
-        &app, label, tauri::WebviewUrl::App(format!("index.html?panel={panel}").into()),
-    ).title(format!("StarCrane - {panel}"))
+        &app, label, tauri::WebviewUrl::App("index.html".into()),
+    ).initialization_script(&panel_init)
+        .decorations(false)
+        .title(format!("StarCrane - {panel}"))
         .inner_size(420.0, 640.0)
         .build().map_err(|e| e.to_string())?;
     Ok(())
@@ -26,7 +29,27 @@ fn detach_panel(app: tauri::AppHandle, panel: String) -> Result<(), String> {
 
 #[cfg(not(desktop))]
 #[tauri::command]
-fn detach_panel() -> Result<(), String> { Err("Desktop only".into()) }
+async fn detach_panel() -> Result<(), String> { Err("Desktop only".into()) }
+
+#[cfg(desktop)]
+#[tauri::command]
+fn panel_window_action(window: tauri::WebviewWindow, action: String) -> Result<(), String> {
+    match action.as_str() {
+        "drag" => window.start_dragging(),
+        "minimize" => window.minimize(),
+        "maximize" => if window.is_maximized().map_err(|e| e.to_string())? {
+            window.unmaximize()
+        } else {
+            window.maximize()
+        },
+        "close" => window.close(),
+        _ => return Err("Unknown window action".into()),
+    }.map_err(|e| e.to_string())
+}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+fn panel_window_action() -> Result<(), String> { Err("Desktop only".into()) }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -73,6 +96,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             detach_panel,
+            panel_window_action,
             commands::sky::get_catalog_status,
             commands::sky::get_sky_star_buffer,
             commands::sky::get_sky_dso_buffer,

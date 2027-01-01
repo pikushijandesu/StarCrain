@@ -325,6 +325,28 @@
   flex: 1 1 0% !important;
 }
 
+/* Tool panels normally have a floating-window width. In a native window, fill its viewport. */
+.starcrane-detached-body {
+  display: flex;
+  flex-direction: column;
+}
+.starcrane-detached-body [data-panel-close="true"] {
+  display: none !important;
+}
+.starcrane-detached-body > * {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  flex: 1 1 0%;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
 .starcrane-panel-host :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea) {
   background-color: rgba(6, 10, 22, 0.48);
 }

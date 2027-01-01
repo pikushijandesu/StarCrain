@@ -448,7 +448,7 @@ export function PlanetTools() {
               位置・形状・経路・内惑星太陽差・光度曲線・現象検索・木星衛星/GRS
             </p>
           </div>
-          <Button
+          <Button data-panel-close="true"
             variant="ghost"
             size="icon"
             className="h-7 w-7"

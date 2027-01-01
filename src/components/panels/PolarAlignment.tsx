@@ -149,7 +149,7 @@ export function PolarAlignment() {
             {info.pole_star_name_ja}
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           type="button"
           variant="ghost"
           size="icon"

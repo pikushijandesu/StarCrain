@@ -96,7 +96,7 @@ export function MoonCalendar() {
             旧暦・六曜・日本の祝日対応 / 日付クリックで星図を該当日に移動
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           variant="ghost"
           size="icon"
           className="h-7 w-7"

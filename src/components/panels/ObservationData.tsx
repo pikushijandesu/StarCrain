@@ -133,7 +133,7 @@ export function ObservationData() {
             {location.name_ja} · 標高 {formatElevationM(location.alt_m, unitSystem)}
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           variant="ghost"
           size="icon"
           className="h-7 w-7"

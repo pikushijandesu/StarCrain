@@ -185,7 +185,7 @@ export function ClockTimer() {
             )}
             {soundEnabled ? "音ON" : "音OFF"}
           </Button>
-          <Button
+          <Button data-panel-close="true"
             variant="ghost"
             size="icon"
             className="h-7 w-7"

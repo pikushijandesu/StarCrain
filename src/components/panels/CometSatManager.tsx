@@ -462,7 +462,7 @@ export function CometSatManager() {
             {offlineMode ? <WifiOff className="h-3 w-3" /> : <Globe className="h-3 w-3" />}
             {offlineMode ? "オフライン" : "公式通信可"}
           </button>
-          <Button
+          <Button data-panel-close="true"
             variant="ghost"
             size="icon"
             className="h-7 w-7"

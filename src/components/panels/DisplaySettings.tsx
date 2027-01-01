@@ -160,7 +160,7 @@ export function DisplaySettings() {
           <SlidersHorizontal className="h-4 w-4 text-[var(--accent-primary)]" />
           <span>表示設定</span>
         </div>
-        <Button type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => setActivePanel(null)}>
+        <Button data-panel-close="true" type="button" size="icon" variant="ghost" className="h-6 w-6" onClick={() => setActivePanel(null)}>
           <X className="h-3.5 w-3.5" />
         </Button>
       </div>

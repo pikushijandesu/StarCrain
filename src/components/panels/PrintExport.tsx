@@ -165,7 +165,7 @@ export function PrintExport() {
             A4 / B5 用紙レイアウト・日時/観測地/図法ヘッダー自動印字・白地黒星インク節約モード
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           variant="ghost"
           size="icon"
           className="h-7 w-7"

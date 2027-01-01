@@ -326,7 +326,7 @@ export function Encyclopedia() {
             {(staticAssets?.star_guides ?? []).length} 恒星ガイド
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           variant="ghost"
           size="icon"
           className="h-7 w-7"

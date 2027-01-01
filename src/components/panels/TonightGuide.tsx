@@ -358,7 +358,7 @@ export function TonightGuide() {
             見頃ベスト10 · メシエ {messierUniqueCount}/110 踏破 · ISS/食タイムラプス
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           type="button"
           variant="ghost"
           size="icon"

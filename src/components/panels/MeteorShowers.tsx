@@ -113,7 +113,7 @@ export function MeteorShowers() {
             年間主要 {showers.length || 21} 群・極大月齢条件・放射点アニメーション連携
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           variant="ghost"
           size="icon"
           className="h-7 w-7"

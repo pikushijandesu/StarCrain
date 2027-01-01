@@ -238,7 +238,7 @@ export function EclipseFinder() {
               {location.name_ja} での日食・月食・日面通過・月星食を精密探索＆再現
             </p>
           </div>
-          <Button
+          <Button data-panel-close="true"
             variant="ghost"
             size="icon"
             className="h-7 w-7"

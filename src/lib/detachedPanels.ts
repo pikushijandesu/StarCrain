@@ -1,6 +1,7 @@
 import { useSkyStore, type SkyState } from "@/store/skyStore";
 
 const sharedKeys = [
+  "skyFrame", "locationsList", "comets", "cometsVersion", "satellites", "satellitesVersion",
   "location", "jdUt", "projectionMode", "viewMode", "observerBody", "centerAzDeg", "centerAltDeg",
   "centerRaDeg", "centerDecDeg", "fovDeg", "zoom", "limitingMag", "skyRealismLevel", "refractionEnabled",
   "showBelowHorizon", "layers", "colorPreset", "customColors", "hipsConfig", "landscapeConfig",
@@ -20,11 +21,12 @@ export function connectDetachedPanels(detached: boolean): () => void {
     if (!data?.values) return;
     const values = Object.fromEntries(sharedKeys.filter((key) => key in data.values).map((key) => [key, data.values[key]]));
     receiving = true;
-    try { useSkyStore.setState(values); } finally { receiving = false; }
+    try { useSkyStore.setState(detached ? { ...values, initialized: true } : values); } finally { receiving = false; }
   };
   const unsubscribe = useSkyStore.subscribe((state, previous) => {
     if (receiving) return;
-    const changes = Object.fromEntries(sharedKeys.filter((key) => state[key] !== previous[key]).map((key) => [key, state[key]]));
+    const derived = new Set<string>(["skyFrame", "locationsList", "comets", "cometsVersion", "satellites", "satellitesVersion"]);
+    const changes = Object.fromEntries(sharedKeys.filter((key) => (!detached || !derived.has(key)) && state[key] !== previous[key]).map((key) => [key, state[key]]));
     if (Object.keys(changes).length) channel.postMessage({ values: changes });
   });
   if (detached) channel.postMessage({ request: true });

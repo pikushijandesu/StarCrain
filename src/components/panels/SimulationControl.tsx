@@ -132,7 +132,7 @@ export function SimulationControl() {
             連続変化・天体固定・軌跡重ね描き
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           variant="ghost"
           size="icon"
           className="h-7 w-7"

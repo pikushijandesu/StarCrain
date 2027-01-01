@@ -175,7 +175,7 @@ export function FovOverlayPanel() {
             センサー枠・モザイク構図・赤道儀回転角(PA)と今夜の撮影タイムライン
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           variant="ghost"
           size="icon"
           className="h-7 w-7"

@@ -403,7 +403,7 @@ export function SearchDialog() {
               名前・分類・ビジュアル・近傍天体を検索してセンタリング
             </p>
           </div>
-          <Button
+          <Button data-panel-close="true"
             variant="ghost"
             size="icon"
             className="h-7 w-7"

@@ -336,7 +336,7 @@ export function WeatherForecast() {
               className={`h-3.5 w-3.5 ${(tab === "ground" ? loading : spaceLoading) ? "animate-spin" : ""}`}
             />
           </Button>
-          <Button
+          <Button data-panel-close="true"
             type="button"
             variant="ghost"
             size="icon"

@@ -345,7 +345,7 @@ export function AltitudePlanner() {
             <Moon className="h-3.5 w-3.5" />
             月
           </Button>
-          <Button
+          <Button data-panel-close="true"
             type="button"
             variant="ghost"
             size="icon"

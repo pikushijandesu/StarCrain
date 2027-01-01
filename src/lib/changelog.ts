@@ -10,20 +10,32 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_ENTRIES: ChangelogRelease[] = [
   {
+    version: "0.6.1",
+    date: "2027-01-01",
+    kind: "fix",
+    title: "別ウィンドウの表示と操作を改善",
+    items: [
+      "デタッチしたツールが白い画面になる問題を修正しました。",
+      "パネルのサイズをウィンドウに合わせ、本体と統一感のある外観に改善しました。",
+      "初期化を軽量化し、必要なツールだけを読み込むよう変更しました。",
+      "デタッチ時の閉じるボタンの二重表示を解消しました。",
+    ],
+  },
+  {
     version: "0.6.0",
     date: "2027-01-01",
     kind: "feature",
-    title: "Detached tool windows",
-    items: ["Add separate desktop tool windows.", "Improve wide-field survey rendering."],
+    title: "ツールの別ウィンドウ表示",
+    items: ["デスクトップでツールを別ウィンドウに分離できるようにしました。", "広角でのサーベイ描画を改善しました。"],
   },
   {
     version: "0.5.2",
     date: "2027-01-01",
     kind: "fix",
-    title: "Wide-field survey rendering fixes",
+    title: "広角でのサーベイ描画を修正",
     items: [
-      "Fix missing all-sky survey imagery at wide fields of view.",
-      "Update GitHub release repository references.",
+      "広角で全天実写サーベイの画像が欠ける問題を修正しました。",
+      "GitHub リリースの参照先を更新しました。",
     ],
   },
   {

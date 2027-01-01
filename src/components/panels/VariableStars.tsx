@@ -200,7 +200,7 @@ export function VariableStars() {
             主要 {rows.length} 天体収録 ・星座 / 星名 / 極大光度で絞り込み・星図ジャンプ
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           variant="ghost"
           size="icon"
           className="h-7 w-7"

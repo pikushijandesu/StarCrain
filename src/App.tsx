@@ -1,3 +1,4 @@
+import { renderPanelBody } from "./ToolPanels";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -15,32 +16,8 @@ import {
 import { TimelineBar } from "@/components/layout/TimelineBar";
 import { TopBar } from "@/components/layout/TopBar";
 import { useKeyboardShortcuts } from "@/components/layout/useKeyboardShortcuts";
-import { AstroCalculator } from "@/components/panels/AstroCalculator";
-import { AltitudePlanner } from "@/components/panels/AltitudePlanner";
-import { ClockTimer } from "@/components/panels/ClockTimer";
-import { CometSatManager } from "@/components/panels/CometSatManager";
-import { DisplaySettings } from "@/components/panels/DisplaySettings";
-import { EclipseFinder } from "@/components/panels/EclipseFinder";
-import { Encyclopedia } from "@/components/panels/Encyclopedia";
-import { FovOverlayPanel } from "@/components/panels/FovOverlayPanel";
-import { LocationManager } from "@/components/panels/LocationManager";
-import { MeteorShowers } from "@/components/panels/MeteorShowers";
-import { MoonCalendar } from "@/components/panels/MoonCalendar";
 import { ObjectInspector } from "@/components/panels/ObjectInspector";
-import { ObservationData } from "@/components/panels/ObservationData";
-import { PlanetTools } from "@/components/panels/PlanetTools";
-import { PolarAlignment } from "@/components/panels/PolarAlignment";
-import { PrintExport } from "@/components/panels/PrintExport";
-import { SearchDialog } from "@/components/panels/SearchDialog";
-import { SettingsPanel } from "@/components/panels/SettingsPanel";
-import { SimulationControl } from "@/components/panels/SimulationControl";
-import { TimeControl } from "@/components/panels/TimeControl";
-import { TonightGuide } from "@/components/panels/TonightGuide";
-import { VariableStars } from "@/components/panels/VariableStars";
-import { WeatherForecast } from "@/components/panels/WeatherForecast";
-import { IssEarthView } from "@/components/solar3d/IssEarthView";
 import { Planet3DViewerModal } from "@/components/solar3d/Planet3DViewerModal";
-import { SolarSystem3D } from "@/components/solar3d/SolarSystem3D";
 import { useClockStore } from "@/store/clockStore";
 import { useSkyStore } from "@/store/skyStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -55,63 +32,6 @@ import {
   useUpdaterStore,
 } from "@/store/updaterStore";
 import type { ActivePanelId } from "@/types/sky";
-
-function renderPanelBody(id: Exclude<ActivePanelId, null>) {
-  switch (id) {
-    case "observation":
-      return <ObservationData />;
-    case "moon_calendar":
-      return <MoonCalendar />;
-    case "meteors":
-      return <MeteorShowers />;
-    case "weather":
-      return <WeatherForecast />;
-    case "tonight_guide":
-      return <TonightGuide />;
-    case "polar_align":
-      return <PolarAlignment />;
-    case "planets":
-      return <PlanetTools />;
-    case "solar3d":
-      return <SolarSystem3D />;
-    case "iss_view":
-      return <IssEarthView />;
-    case "eclipses":
-      return <EclipseFinder />;
-    case "comets":
-      return <CometSatManager />;
-    case "fov":
-      return <FovOverlayPanel />;
-    case "print":
-      return <PrintExport />;
-    case "altitude_graph":
-      return <AltitudePlanner />;
-    case "variables":
-      return <VariableStars />;
-    case "encyclopedia":
-      return <Encyclopedia />;
-    case "calculator":
-      return <AstroCalculator />;
-    case "clock":
-      return <ClockTimer />;
-    case "display":
-      return <DisplaySettings />;
-    case "time":
-      return <TimeControl />;
-    case "simulation":
-      return <SimulationControl />;
-    case "locations":
-      return <LocationManager />;
-    case "search":
-      return <SearchDialog />;
-    case "settings":
-      return <SettingsPanel />;
-  }
-}
-
-export function DetachedPanel({ id }: { id: Exclude<ActivePanelId, null> }) {
-  return <main className="h-[100dvh] overflow-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">{renderPanelBody(id)}</main>;
-}
 
 const MemoPanelBody = memo(function MemoPanelBody({
   id,

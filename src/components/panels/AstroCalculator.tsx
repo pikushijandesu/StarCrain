@@ -282,7 +282,7 @@ export function AstroCalculator() {
             JD/MJD ・ LST/時角 ・ 経過日数/時間 ・ 角距離 ・ 指定高度時刻 ・ B1950↔J2000
           </p>
         </div>
-        <Button
+        <Button data-panel-close="true"
           variant="ghost"
           size="icon"
           className="h-7 w-7"

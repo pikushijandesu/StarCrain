@@ -217,7 +217,7 @@ export function SettingsPanel() {
           <Settings className="h-4 w-4 text-[var(--accent-primary)]" />
           <span>設定</span>
         </div>
-        <Button type="button" size="icon" variant="ghost" className="h-7 w-7" onClick={() => setActivePanel(null)}>
+        <Button data-panel-close="true" type="button" size="icon" variant="ghost" className="h-7 w-7" onClick={() => setActivePanel(null)}>
           <X className="h-3.5 w-3.5" />
         </Button>
       </div>
