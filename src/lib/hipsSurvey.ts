@@ -574,6 +574,8 @@ export interface DrawHipsLayerArgs {
   m20: number;
   m21: number;
   m22: number;
+  projectionSeamPeriodPx?: number;
+  clipCircle?: { x: number; y: number; radius: number };
   projectJ2000: (vx: number, vy: number, vz: number, out: Float64Array) => boolean;
 }
 
@@ -585,14 +587,14 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
     nightVision,
     starVisibilityFactor,
     pxPerDeg,
-    width,
-    height,
     fastInteractive,
     cullCone,
     canCullHorizon,
     m20,
     m21,
     m22,
+    projectionSeamPeriodPx = 0,
+    clipCircle,
     projectJ2000,
   } = args;
 
@@ -612,11 +614,18 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
 
   // Limit per-frame queue priority strictly to visible tiles
   const alpha = Math.max(0.05, Math.min(1, config.opacity * starVisibilityFactor));
-  const maxEdgePx = Math.max(width, height) * 0.48;
+  const crossesSeam = (a: number, b: number, c: number): boolean =>
+    projectionSeamPeriodPx > 0 &&
+    Math.max(gridX[a], gridX[b], gridX[c]) - Math.min(gridX[a], gridX[b], gridX[c]) > projectionSeamPeriodPx * 0.5;
   let renderedCount = 0;
 
   ctx.save();
   ctx.globalAlpha = alpha;
+  if (clipCircle) {
+    ctx.beginPath();
+    ctx.arc(clipCircle.x, clipCircle.y, clipCircle.radius, 0, Math.PI * 2);
+    ctx.clip();
+  }
 
   for (const tile of tiles) {
     // Also prefetch Order 0 base faces opportunistically as smooth fallback
@@ -691,10 +700,7 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
 
         // Triangle 1: (00, 10, 11)
         if (gridOk[i00] && gridOk[i10] && gridOk[i11]) {
-          const d01 = Math.hypot(gridX[i10] - gridX[i00], gridY[i10] - gridY[i00]);
-          const d12 = Math.hypot(gridX[i11] - gridX[i10], gridY[i11] - gridY[i10]);
-          const d20 = Math.hypot(gridX[i00] - gridX[i11], gridY[i00] - gridY[i11]);
-          if (d01 < maxEdgePx && d12 < maxEdgePx && d20 < maxEdgePx) {
+          if (!crossesSeam(i00, i10, i11)) {
             drawAffineTriangle(
               ctx,
               tex,
@@ -716,10 +722,7 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
 
         // Triangle 2: (00, 11, 01)
         if (gridOk[i00] && gridOk[i11] && gridOk[i01]) {
-          const d01 = Math.hypot(gridX[i11] - gridX[i00], gridY[i11] - gridY[i00]);
-          const d12 = Math.hypot(gridX[i01] - gridX[i11], gridY[i01] - gridY[i11]);
-          const d20 = Math.hypot(gridX[i00] - gridX[i01], gridY[i00] - gridY[i01]);
-          if (d01 < maxEdgePx && d12 < maxEdgePx && d20 < maxEdgePx) {
+          if (!crossesSeam(i00, i11, i01)) {
             drawAffineTriangle(
               ctx,
               tex,

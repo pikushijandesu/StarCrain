@@ -1,6 +1,6 @@
 [package]
 name = "starcrane"
-version = "0.5.1"
+version = "0.5.2"
 description = "StarCrane — Modern Rust Planetarium & Astronomical Suite"
 authors = ["StarCrane Developers"]
 edition = "2024"

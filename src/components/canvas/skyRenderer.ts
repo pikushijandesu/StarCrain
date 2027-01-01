@@ -141,6 +141,7 @@ function projectJ2000UnitVec(
   canCullHorizon: boolean,
   scratch: Float64Array,
   marginPx = 0,
+  allowOffscreen = false,
 ): boolean {
   const uz = mEnu[6] * vx + mEnu[7] * vy + mEnu[8] * vz;
   if (canCullHorizon && uz < -0.025) return false;
@@ -165,6 +166,7 @@ function projectJ2000UnitVec(
     ok = projectEnuVectorOnPanel(adjEx, adjNy, adjUz, pCtx, panel, scratch);
   }
   if (!ok) return false;
+  if (allowOffscreen) return true;
   if (marginPx <= 0) return scratch[2] >= 0.5;
   return (
     scratch[0] >= -marginPx &&
@@ -2253,6 +2255,13 @@ export function renderSkyCanvas(args: SkyRenderArgs): void {
         m20,
         m21,
         m22,
+        projectionSeamPeriodPx: params.mode === "panorama" ? 360 * skyPCtx.panoScaleX : 0,
+        clipCircle:
+          params.mode === "hemisphere_single" || params.mode === "hemisphere_dual"
+            ? panel === 1
+              ? { x: skyPCtx.hemCx1, y: skyPCtx.hemCy1, radius: skyPCtx.hemRadius1 }
+              : { x: skyPCtx.hemCx0, y: skyPCtx.hemCy0, radius: skyPCtx.hemRadius0 }
+            : undefined,
         projectJ2000: (vx, vy, vz, out) =>
           projectJ2000UnitVec(
             vx,
@@ -2267,6 +2276,7 @@ export function renderSkyCanvas(args: SkyRenderArgs): void {
             false,
             out,
             0,
+            true,
           ),
       });
     }

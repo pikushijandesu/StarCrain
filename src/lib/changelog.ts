@@ -10,6 +10,16 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_ENTRIES: ChangelogRelease[] = [
   {
+    version: "0.5.2",
+    date: "2027-01-01",
+    kind: "fix",
+    title: "Wide-field survey rendering fixes",
+    items: [
+      "Fix missing all-sky survey imagery at wide fields of view.",
+      "Update GitHub release repository references.",
+    ],
+  },
+  {
     version: "0.5.1",
     date: "2026-11-29",
     kind: "fix",

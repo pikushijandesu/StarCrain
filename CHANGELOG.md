@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.2 (2027-01-01)
+
+### Fixes
+- Fix missing all-sky survey imagery at wide fields of view.
+- Update GitHub release repository references.
+
 ## v0.5.1 (2026-11-29)
 
 ### 修正

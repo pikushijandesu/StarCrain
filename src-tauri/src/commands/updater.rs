@@ -1,5 +1,5 @@
 //! Android in-app updater backend commands.
-//! Fetches latest GitHub Release metadata and downloads verified APK artifacts from `pxcsabu/StarCrain`.
+//! Fetches latest GitHub Release metadata and downloads verified APK artifacts from `pikushijandesu/StarCrain`.
 
 use std::fs::{self, File};
 use std::io::Write;
@@ -9,8 +9,8 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
 const GITHUB_LATEST_RELEASE_API: &str =
-    "https://api.github.com/repos/pxcsabu/StarCrain/releases/latest";
-const EXPECTED_RELEASE_DOWNLOAD_PREFIX: &str = "/pxcsabu/StarCrain/releases/download/";
+    "https://api.github.com/repos/pikushijandesu/StarCrain/releases/latest";
+const EXPECTED_RELEASE_DOWNLOAD_PREFIX: &str = "/pikushijandesu/StarCrain/releases/download/";
 const REDIRECT_ALLOWED_HOSTS: [&str; 4] = [
     "github.com",
     "release-assets.githubusercontent.com",
@@ -78,7 +78,7 @@ fn validate_common_https_url(raw: &str) -> Result<reqwest::Url, String> {
     Ok(url)
 }
 
-/// Validate initial APK download URL strictly against `https://github.com/pxcsabu/StarCrain/releases/download/.../*.apk`.
+/// Validate initial APK download URL strictly against `https://github.com/pikushijandesu/StarCrain/releases/download/.../*.apk`.
 pub fn validate_android_apk_initial_url(raw: &str) -> Result<reqwest::Url, String> {
     let url = validate_common_https_url(raw)?;
     let host = url
@@ -448,19 +448,19 @@ mod tests {
     fn android_apk_url_validation_enforces_github_repo_and_https() {
         assert!(
             validate_android_apk_initial_url(
-                "https://github.com/pxcsabu/StarCrain/releases/download/v0.2.0/StarCrane-universal.apk"
+                "https://github.com/pikushijandesu/StarCrain/releases/download/v0.2.0/StarCrane-universal.apk"
             )
             .is_ok()
         );
         assert!(
             validate_android_apk_initial_url(
-                "http://github.com/pxcsabu/StarCrain/releases/download/v0.2.0/StarCrane.apk"
+                "http://github.com/pikushijandesu/StarCrain/releases/download/v0.2.0/StarCrane.apk"
             )
             .is_err()
         );
         assert!(
             validate_android_apk_initial_url(
-                "https://evil.example.com/pxcsabu/StarCrain/releases/download/v0.2.0/StarCrane.apk"
+                "https://evil.example.com/pikushijandesu/StarCrain/releases/download/v0.2.0/StarCrane.apk"
             )
             .is_err()
         );
@@ -472,7 +472,7 @@ mod tests {
         );
         assert!(
             validate_android_apk_initial_url(
-                "https://github.com/pxcsabu/StarCrain/releases/download/v0.2.0/StarCrane.exe"
+                "https://github.com/pikushijandesu/StarCrain/releases/download/v0.2.0/StarCrane.exe"
             )
             .is_err()
         );
@@ -480,7 +480,7 @@ mod tests {
 
     #[test]
     fn select_best_apk_asset_prefers_arm64_and_universal() {
-        let base = "https://github.com/pxcsabu/StarCrain/releases/download/v0.2.0";
+        let base = "https://github.com/pikushijandesu/StarCrain/releases/download/v0.2.0";
         let assets = vec![
             GitHubAsset {
                 name: "StarCrane_0.2.0_x64-setup.exe".into(),
