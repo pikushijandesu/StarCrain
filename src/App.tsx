@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Bell, RefreshCw, X } from "lucide-react";
 import { SkyCanvas } from "@/components/canvas/SkyCanvas";
@@ -107,6 +107,10 @@ function renderPanelBody(id: Exclude<ActivePanelId, null>) {
     case "settings":
       return <SettingsPanel />;
   }
+}
+
+export function DetachedPanel({ id }: { id: Exclude<ActivePanelId, null> }) {
+  return <main className="h-[100dvh] overflow-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">{renderPanelBody(id)}</main>;
 }
 
 const MemoPanelBody = memo(function MemoPanelBody({
@@ -409,6 +413,11 @@ export function App() {
               openCount={floatingCount}
               closing={isExiting}
               onFocusPanel={handleFocusFloatingPanel}
+              onDetach={isTauri() ? () => {
+                void invoke("detach_panel", { panel: panelId }).then(() => {
+                  useSkyStore.getState().closePanel(panelId);
+                }).catch(console.error);
+              } : undefined}
             >
               <MemoPanelBody id={panelId} />
             </FloatingPanelWindow>

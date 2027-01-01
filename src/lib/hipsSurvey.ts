@@ -601,15 +601,21 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
   if (!config.enabled || starVisibilityFactor <= 0.14) return 0;
 
   const targetOrder = chooseHipsOrder(pxPerDeg, config.maxOrder, fastInteractive);
-  const tiles = enumerateVisibleHipsTiles(
-    targetOrder,
+  let renderOrder = targetOrder;
+  let tiles = enumerateVisibleHipsTiles(
+    renderOrder,
     cullCone,
     canCullHorizon,
     m20,
     m21,
     m22,
-    140,
+    141,
   );
+  // Keep complete sky coverage when the viewport spans many tiles.
+  while (tiles.length > 140 && renderOrder > 0) {
+    renderOrder--;
+    tiles = enumerateVisibleHipsTiles(renderOrder, cullCone, canCullHorizon, m20, m21, m22, 141);
+  }
   if (tiles.length === 0) return 0;
 
   // Limit per-frame queue priority strictly to visible tiles
@@ -642,7 +648,7 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
     const tw = found.entry.width;
     const th = found.entry.height;
 
-    const sub =
+    const sub = Math.max(4,
       tile.order === 0
         ? 8
         : tile.order === 1
@@ -653,7 +659,7 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
               ? 3
               : tile.order === 4
                 ? 2
-                : 1;
+                : 1);
     const stride = sub + 1;
     const nside = 1 << tile.order;
 

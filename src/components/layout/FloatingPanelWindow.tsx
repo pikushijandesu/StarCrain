@@ -17,6 +17,7 @@ interface FloatingPanelWindowProps {
   openCount?: number;
   closing?: boolean;
   onFocusPanel: (id: string) => void;
+  onDetach?: () => void;
   children: ReactNode;
 }
 
@@ -64,6 +65,7 @@ export const FloatingPanelWindow = memo(function FloatingPanelWindow({
   openCount = 1,
   closing = false,
   onFocusPanel,
+  onDetach,
   children,
 }: FloatingPanelWindowProps) {
   const winRef = useRef<HTMLDivElement>(null);
@@ -277,6 +279,9 @@ export const FloatingPanelWindow = memo(function FloatingPanelWindow({
           className="h-5 pt-0.5 [@media(pointer:coarse)]:h-7 shrink-0 flex items-center justify-center cursor-grab active:cursor-grabbing select-none border-b border-white/[0.08] hover:bg-white/[0.05] transition-colors"
         >
           <span className="h-1 w-9 rounded-full bg-white/30" />
+          {onDetach && <button type="button" title="別ウィンドウで開く" aria-label="別ウィンドウで開く"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={onDetach} className="absolute right-3 px-2 text-xs text-white/70 hover:text-white">↗</button>}
         </div>
 
         {/* Panel Body */}

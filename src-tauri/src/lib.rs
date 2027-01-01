@@ -6,6 +6,28 @@ use tauri::Manager;
 use crate::engine::catalog::{CatalogStore, resolve_assets_dir};
 use crate::engine::comet_db::CometDb;
 
+#[cfg(desktop)]
+#[tauri::command]
+fn detach_panel(app: tauri::AppHandle, panel: String) -> Result<(), String> {
+    if !panel.chars().all(|c| c.is_ascii_lowercase() || c == '_') || panel.is_empty() {
+        return Err("Invalid panel".into());
+    }
+    let label = format!("panel-{panel}");
+    if let Some(window) = app.get_webview_window(&label) {
+        return window.set_focus().map_err(|e| e.to_string());
+    }
+    tauri::WebviewWindowBuilder::new(
+        &app, label, tauri::WebviewUrl::App(format!("index.html?panel={panel}").into()),
+    ).title(format!("StarCrane - {panel}"))
+        .inner_size(420.0, 640.0)
+        .build().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+fn detach_panel() -> Result<(), String> { Err("Desktop only".into()) }
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let _ = rustls::crypto::ring::default_provider().install_default();
@@ -50,6 +72,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            detach_panel,
             commands::sky::get_catalog_status,
             commands::sky::get_sky_star_buffer,
             commands::sky::get_sky_dso_buffer,

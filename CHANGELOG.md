@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.0 (2027-01-01)
+
+### Changes
+- Add separate desktop windows for tool panels.
+- Improve survey mesh resolution and wide-field tile coverage.
+
 ## v0.5.2 (2027-01-01)
 
 ### Fixes

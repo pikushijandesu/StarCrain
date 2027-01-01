@@ -10,6 +10,13 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_ENTRIES: ChangelogRelease[] = [
   {
+    version: "0.6.0",
+    date: "2027-01-01",
+    kind: "feature",
+    title: "Detached tool windows",
+    items: ["Add separate desktop tool windows.", "Improve wide-field survey rendering."],
+  },
+  {
     version: "0.5.2",
     date: "2027-01-01",
     kind: "fix",
