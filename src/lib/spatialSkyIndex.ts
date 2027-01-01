@@ -280,6 +280,7 @@ export function isSpatialCellVisible(
     if (czEnu < -cell.sinRadius - 0.06) return false;
   }
   if (cone.useCone) {
+    if (cone.halfConeRad + cell.radiusRad >= Math.PI) return true;
     const dot = cell.cx * cone.fxJ + cell.cy * cone.fyJ + cell.cz * cone.fzJ;
     const minDot = cone.cosHalfCone * cell.cosRadius - cone.sinHalfCone * cell.sinRadius;
     if (dot < minDot) return false;

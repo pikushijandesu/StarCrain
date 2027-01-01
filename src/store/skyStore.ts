@@ -907,6 +907,7 @@ export interface SkyState {
 }
 
 let frameRequestSeq = 0;
+let appliedFrameSeq = 0;
 let bufferRequestSeq = 0;
 let simTickInFlight = false;
 let activeFrameRequests = 0;
@@ -1151,7 +1152,10 @@ export const useSkyStore = create<SkyState>((set, get) => ({
       const frame = isTauri()
         ? await invoke<SkyFrame>("compute_sky_frame", { req })
         : buildBrowserPreviewFrame(req);
-      if (seq !== frameRequestSeq) return;
+      // Accept completed frames in order even when playback issues requests
+      // faster than the backend can finish them.
+      if (seq < appliedFrameSeq) return;
+      appliedFrameSeq = seq;
 
       // Apply object/constellation camera lock if active
       let patch: Partial<SkyState> = { skyFrame: frame };
@@ -1402,7 +1406,7 @@ export const useSkyStore = create<SkyState>((set, get) => ({
   },
 
   setNow: () => {
-    set({ jdUt: nowUtcJd() });
+    set({ jdUt: nowUtcJd(), simPlaying: false });
     if (get().viewMode === "proper_motion") {
       void get().reloadStarBufferForMode();
     }
@@ -1410,7 +1414,7 @@ export const useSkyStore = create<SkyState>((set, get) => ({
   },
 
   jumpToJdUt: (jdUt) => {
-    set({ jdUt, autoRunRealtime: false });
+    set({ jdUt, autoRunRealtime: false, simPlaying: false });
     if (get().viewMode === "proper_motion") {
       void get().reloadStarBufferForMode();
     }

@@ -10,6 +10,17 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_ENTRIES: ChangelogRelease[] = [
   {
+    version: "0.6.2",
+    date: "2027-01-01",
+    kind: "fix",
+    title: "全天サーベイと昼夜表示を改善",
+    items: [
+      "全天サーベイの領域欠落とパノラマの継ぎ目を改善しました。",
+      "3D 再生後の時刻同期と昼夜表示を修正しました。",
+      "スマホの星のタップ判定を画面上の位置に合わせ、描画の座標計算を統一しました。",
+    ],
+  },
+  {
     version: "0.6.1",
     date: "2027-01-01",
     kind: "fix",

@@ -15,6 +15,7 @@ import {
   getOrBuildStarSpatialGrid,
 } from "@/lib/spatialSkyIndex";
 import type { LocationPreset, PickedObject, ProjectionParams, SkyFrame } from "@/types/sky";
+import { skyStarVisibility } from "@/lib/skyVisibility";
 
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
@@ -196,17 +197,10 @@ export function pickSkyObjectLocal(args: {
     }
   }
 
-  if (!clickJ2000Vec) {
-    return bestResult;
-  }
-
-  const [cxJ, cyJ, czJ] = clickJ2000Vec;
-  const vis = frame.sky_palette.star_visibility_factor;
+  const vis = skyStarVisibility(frame);
   const effectiveStarLimit =
     vis < 0.25 ? Math.min(limitingMag, 2.2) : vis < 0.7 ? limitingMag - 1.5 : limitingMag;
   const starMagCeiling = effectiveStarLimit + 0.5;
-  const cosSearch = Math.cos(searchRadiusRad);
-  const sinSearch = Math.sin(searchRadiusRad);
 
   const isJ2000VisibleOnScreen = (vx: number, vy: number, vz: number): boolean => {
     if (isChart) {
@@ -219,7 +213,7 @@ export function pickSkyObjectLocal(args: {
     const e = mJ2000ToEnu[0] * vx + mJ2000ToEnu[1] * vy + mJ2000ToEnu[2] * vz;
     const n = mJ2000ToEnu[3] * vx + mJ2000ToEnu[4] * vy + mJ2000ToEnu[5] * vz;
     let u = mJ2000ToEnu[6] * vx + mJ2000ToEnu[7] * vy + mJ2000ToEnu[8] * vz;
-    if (refractionEnabled) {
+    if (refractionEnabled && u > -0.032 && u < 0.14) {
       const altDeg = Math.asin(Math.max(-1, Math.min(1, u))) * RAD2DEG;
       const refAltDeg = applyStandardRefractionDeg(altDeg);
       if (refAltDeg < -0.5 && canCullHorizon) return false;
@@ -250,17 +244,14 @@ export function pickSkyObjectLocal(args: {
     return false;
   };
 
-  // 2. Stars via 288-cell spherical index
-  if (starBuffer && starBuffer.length >= STAR_STRIDE) {
+  // 2. Pick in the same projected CSS coordinates used to draw stars.
+  // This also handles refraction, panorama seams and wide fields near the poles.
+  if (starBuffer && starBuffer.length >= STAR_STRIDE && vis > 0.02) {
     const starGrid = getOrBuildStarSpatialGrid(starBuffer);
     const data = starGrid.data;
     const ids = starGrid.ids;
     for (const cell of starGrid.cells) {
       if (cell.minMag > starMagCeiling) continue;
-      const cellDot = cell.cx * cxJ + cell.cy * cyJ + cell.cz * czJ;
-      const minCellDot = cosSearch * cell.cosRadius - sinSearch * cell.sinRadius;
-      if (cellDot < minCellDot) continue;
-
       for (let i = cell.start; i < cell.end; i++) {
         const off = i * STAR_STRIDE;
         const mag = data[off + 3];
@@ -268,15 +259,12 @@ export function pickSkyObjectLocal(args: {
         const vx = data[off];
         const vy = data[off + 1];
         const vz = data[off + 2];
-        const dot = Math.max(-1, Math.min(1, vx * cxJ + vy * cyJ + vz * czJ));
-        if (dot < cosSearch) continue;
-        const sepDeg = Math.acos(dot) * RAD2DEG;
-        if (sepDeg > searchRadiusDeg) continue;
-
         const catalogIdx = ids[i];
         if (catalogIdx === 0xffffffff) continue;
         if (!isJ2000VisibleOnScreen(vx, vy, vz)) continue;
-
+        const distancePx = Math.hypot(scratch[0] - x, scratch[1] - y);
+        if (distancePx > hitMaxPx) continue;
+        const sepDeg = distancePx / Math.max(1, pxPerDeg);
         const score = sepDeg + 0.018 * Math.max(-1.5, mag);
         if (score < bestScore) {
           bestScore = score;
@@ -292,6 +280,8 @@ export function pickSkyObjectLocal(args: {
   }
 
   // 3. DSOs via 288-cell spherical index
+  if (!clickJ2000Vec) return bestResult;
+  const [cxJ, cyJ, czJ] = clickJ2000Vec;
   if (dsoBuffer && dsoBuffer.length >= DSO_STRIDE && !isOtherStar) {
     const dsoGrid = getOrBuildDsoSpatialGrid(dsoBuffer);
     const data = dsoGrid.data;

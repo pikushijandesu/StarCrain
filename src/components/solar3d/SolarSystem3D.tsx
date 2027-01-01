@@ -108,6 +108,11 @@ export function SolarSystem3D() {
   daysPerSecRef.current = daysPerSec;
   const syncWithSkyRef = useRef<boolean>(syncWithSky);
   syncWithSkyRef.current = syncWithSky;
+  useEffect(() => () => {
+    if (playingRef.current && syncWithSkyRef.current) {
+      jumpToJdUtRef.current(localJdRef.current);
+    }
+  }, []);
 
   // Mutable Three.js handles
   const sceneRef = useRef<{
@@ -300,7 +305,7 @@ export function SolarSystem3D() {
           dateTextRef.current.textContent = formatted;
         }
 
-        if (syncWithSkyRef.current && now - lastSyncPushRef.current >= 220) {
+        if (syncWithSkyRef.current && now - lastSyncPushRef.current >= 600) {
           lastSyncPushRef.current = now;
           jumpToJdUtRef.current(nextJd);
         }

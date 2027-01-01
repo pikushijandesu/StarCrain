@@ -494,6 +494,7 @@ const projOutTmp = new Float64Array(3);
 const gridX = new Float64Array(9 * 9);
 const gridY = new Float64Array(9 * 9);
 const gridOk = new Uint8Array(9 * 9);
+let surveySurface: HTMLCanvasElement | null = null;
 
 function drawAffineTriangle(
   ctx: CanvasRenderingContext2D,
@@ -581,7 +582,7 @@ export interface DrawHipsLayerArgs {
 
 export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
   const {
-    ctx,
+    ctx: destination,
     config,
     offlineMode,
     nightVision,
@@ -616,17 +617,47 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
     renderOrder--;
     tiles = enumerateVisibleHipsTiles(renderOrder, cullCone, canCullHorizon, m20, m21, m22, 141);
   }
-  if (tiles.length === 0) return 0;
-
-  // Limit per-frame queue priority strictly to visible tiles
+  // Always retain all twelve base faces. View-cone and horizon tests are only
+  // used to select detail, so an inaccurate boundary cannot leave a hole.
+  const baseTiles: HipsTileSpec[] = Array.from({ length: 12 }, (_, face) => ({
+    order: 0, npix: face, face, ix: 0, iy: 0, distRad: Math.PI,
+  }));
+  tiles = [...baseTiles, ...tiles.filter((tile) => tile.order > 0)];
   const alpha = Math.max(0.05, Math.min(1, config.opacity * starVisibilityFactor));
-  const crossesSeam = (a: number, b: number, c: number): boolean =>
-    projectionSeamPeriodPx > 0 &&
-    Math.max(gridX[a], gridX[b], gridX[c]) - Math.min(gridX[a], gridX[b], gridX[c]) > projectionSeamPeriodPx * 0.5;
+  const drawGridTriangle = (
+    tex: ImageBitmap | HTMLImageElement | HTMLCanvasElement,
+    a: number, b: number, c: number,
+    u0: number, v0: number, u1: number, v1: number, u2: number, v2: number,
+  ) => {
+    const period = projectionSeamPeriodPx;
+    const x0 = gridX[a];
+    const unwrap = (x: number) => period > 0 ? x - Math.round((x - x0) / period) * period : x;
+    const x1 = unwrap(gridX[b]);
+    const x2 = unwrap(gridX[c]);
+    const draw = (offset: number) => drawAffineTriangle(ctx, tex,
+      x0 + offset, gridY[a], x1 + offset, gridY[b], x2 + offset, gridY[c],
+      u0, v0, u1, v1, u2, v2);
+    draw(0);
+    if (period > 0 && (x1 !== gridX[b] || x2 !== gridX[c])) {
+      draw(-period);
+      draw(period);
+    }
+  };
   let renderedCount = 0;
 
+  // Composite the survey once so fallback and detail tiles have the same opacity.
+  if (!surveySurface) surveySurface = document.createElement("canvas");
+  const surface = surveySurface;
+  if (surface.width !== destination.canvas.width) surface.width = destination.canvas.width;
+  if (surface.height !== destination.canvas.height) surface.height = destination.canvas.height;
+  const surfaceContext = surface.getContext("2d");
+  if (!surfaceContext) return 0;
+  const ctx: CanvasRenderingContext2D = surfaceContext;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, surface.width, surface.height);
+  ctx.setTransform(destination.getTransform());
+
   ctx.save();
-  ctx.globalAlpha = alpha;
   if (clipCircle) {
     ctx.beginPath();
     ctx.arc(clipCircle.x, clipCircle.y, clipCircle.radius, 0, Math.PI * 2);
@@ -634,6 +665,9 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
   }
 
   for (const tile of tiles) {
+    if (tile.order === 0) {
+      requestTileIfNeeded(config.surveyId, 0, tile.face, offlineMode, -10);
+    }
     // Also prefetch Order 0 base faces opportunistically as smooth fallback
     if (tile.order > 0) {
       requestTileIfNeeded(config.surveyId, 0, tile.face, offlineMode, 10 + tile.distRad);
@@ -706,16 +740,9 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
 
         // Triangle 1: (00, 10, 11)
         if (gridOk[i00] && gridOk[i10] && gridOk[i11]) {
-          if (!crossesSeam(i00, i10, i11)) {
-            drawAffineTriangle(
-              ctx,
+            drawGridTriangle(
               tex,
-              gridX[i00],
-              gridY[i00],
-              gridX[i10],
-              gridY[i10],
-              gridX[i11],
-              gridY[i11],
+              i00, i10, i11,
               ancU0,
               ancV0,
               ancU1,
@@ -723,21 +750,13 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
               ancU1,
               ancV1,
             );
-          }
         }
 
         // Triangle 2: (00, 11, 01)
         if (gridOk[i00] && gridOk[i11] && gridOk[i01]) {
-          if (!crossesSeam(i00, i11, i01)) {
-            drawAffineTriangle(
-              ctx,
+            drawGridTriangle(
               tex,
-              gridX[i00],
-              gridY[i00],
-              gridX[i11],
-              gridY[i11],
-              gridX[i01],
-              gridY[i01],
+              i00, i11, i01,
               ancU0,
               ancV0,
               ancU1,
@@ -745,12 +764,16 @@ export function drawHipsSurveyLayer(args: DrawHipsLayerArgs): number {
               ancU0,
               ancV1,
             );
-          }
         }
       }
     }
   }
 
   ctx.restore();
+  destination.save();
+  destination.setTransform(1, 0, 0, 1, 0, 0);
+  destination.globalAlpha *= alpha;
+  destination.drawImage(surface, 0, 0);
+  destination.restore();
   return renderedCount;
 }

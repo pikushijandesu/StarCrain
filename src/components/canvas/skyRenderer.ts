@@ -10,6 +10,7 @@ import { CONSTELLATION_ARTWORK } from "@/lib/constellationArt";
 import { computeFovDimensions } from "@/lib/fovMath";
 import { getMilkyWaySpriteAtlas, getOrBuildMilkyWayClouds } from "@/lib/milkyWayCloud";
 import { drawHipsSurveyLayer } from "@/lib/hipsSurvey";
+import { skyStarVisibility } from "@/lib/skyVisibility";
 import { LUNAR_FEATURES, projectLunarFeature } from "@/lib/lunarFeatures";
 import { renderPanoramaLandscape } from "@/lib/panoramaLandscape";
 import {
@@ -2160,6 +2161,7 @@ export function renderSkyCanvas(args: SkyRenderArgs): void {
   } = args;
 
   const isInverted = printColorMode === "inverted";
+  const starVisibility = skyStarVisibility(frame);
   const effectivePalette = isInverted
     ? {
         ...frame.sky_palette,
@@ -2174,8 +2176,8 @@ export function renderSkyCanvas(args: SkyRenderArgs): void {
         horizon_line: { r: 15, g: 23, b: 42 },
         star_visibility_factor: 1.0,
       }
-    : frame.sky_palette;
-  const effectiveFrame = isInverted ? { ...frame, sky_palette: effectivePalette } : frame;
+    : { ...frame.sky_palette, star_visibility_factor: starVisibility };
+  const effectiveFrame = { ...frame, sky_palette: effectivePalette };
   const effColors: CustomColorPalette = isInverted
     ? {
         constellationLines: "#334155",
@@ -2625,8 +2627,8 @@ export function renderSkyCanvas(args: SkyRenderArgs): void {
     }
 
     // Stars (Canvas 2D full star pass in "all" mode; only mag < 1.65 spikes in WebGL "foreground" mode)
-    if (renderPhase !== "background" && starBuffer && starCount > 0) {
-      const vis = frame.sky_palette.star_visibility_factor;
+    if (renderPhase !== "background" && starBuffer && starCount > 0 && effectivePalette.star_visibility_factor > 0.02) {
+      const vis = effectivePalette.star_visibility_factor;
       const effectiveLimit =
         vis < 0.25 ? Math.min(limitingMag, 2.2) : vis < 0.7 ? limitingMag - 1.5 : limitingMag;
       const grid = getOrBuildStarSpatialGrid(starBuffer);

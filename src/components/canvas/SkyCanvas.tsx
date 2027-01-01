@@ -94,6 +94,9 @@ function interpolateSkyFrame(
   latDeg: number,
   refractionEnabled: boolean,
 ): SkyFrame {
+  // A palette interpolated across hours or days can describe night while
+  // the interpolated Sun is above the horizon.
+  if (Math.abs(f1.jd_ut - f0.jd_ut) > 0.02) return f1;
   if (u <= 0.001) return f0;
   if (u >= 0.999) return f1;
 
@@ -1445,10 +1448,10 @@ export function SkyCanvas({ onTelemetry }: SkyCanvasProps) {
       commitCamToStore();
       if (canvas) {
         const rect = canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
         const { width, height } = sizeRef.current;
-        if (width > 0 && height > 0) {
+        if (width > 0 && height > 0 && rect.width > 0 && rect.height > 0) {
+          const x = (e.clientX - rect.left) * width / rect.width;
+          const y = (e.clientY - rect.top) * height / rect.height;
           void useSkyStore.getState().pickAtScreen(x, y, width, height);
         }
       }

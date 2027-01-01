@@ -5,6 +5,7 @@ import {
   flattenMat3,
 } from "@/lib/projection";
 import { DSO_STRIDE, STAR_STRIDE } from "@/lib/spatialSkyIndex";
+import { skyStarVisibility } from "@/lib/skyVisibility";
 import type {
   ActiveRenderEngine,
   LocationPreset,
@@ -115,7 +116,7 @@ bool projectJ2000ToCssPx(vec3 vJ2000, out vec2 outPx, out float outUzEnu) {
     dot(uEnuRow1, vJ2000),
     dot(uEnuRow2, vJ2000)
   );
-  if (uRefraction > 0.5) {
+  if (uRefraction > 0.5 && enu.z > -0.032 && enu.z < 0.14) {
     float altDeg = asin(clamp(enu.z, -1.0, 1.0)) * RAD2DEG;
     float refAltDeg = applyStandardRefractionDeg(altDeg);
     float refAltRad = refAltDeg * DEG2RAD;
@@ -323,7 +324,7 @@ void main() {
     halo = exp(-d * 3.8) * 0.58;
   } else {
     core = exp(-d * d * 7.5);
-    halo = smoothstep(1.0, 0.35, d) * 0.72;
+    halo = (1.0 - smoothstep(0.35, 1.0, d)) * 0.72;
   }
   float intensity = clamp(core + halo, 0.0, 1.0) * vAlpha;
   vec3 hotCore = vNightVision > 0.5 ? vec3(1.0, 0.52, 0.45) : vec3(1.0, 0.99, 0.98);
@@ -890,7 +891,7 @@ export class WebglSkyRenderer {
           location.lat_deg,
         );
     const panels = params.mode === "hemisphere_dual" ? [0, 1] : [0];
-    const vis = frame.sky_palette.star_visibility_factor;
+    const vis = skyStarVisibility(frame);
     const isOtherStar = frame.view_mode === "other_star";
     const effFov = effectiveFovDeg(params.mode, params.fov_deg) / Math.max(0.2, params.zoom);
     const pxPerDeg = Math.min(width, height) / Math.max(0.25, effFov);
@@ -985,7 +986,7 @@ export class WebglSkyRenderer {
     }
 
     // 2. Stars (120,000+ point sprites culled in vertex shader by mag, hemisphere & screen)
-    if (starBuffer && starCount > 0) {
+    if (starBuffer && starCount > 0 && vis > 0.02) {
       if (this.uploadedStarRef !== starBuffer) {
         gl.bindBuffer(gl.ARRAY_BUFFER, this.starVbo);
         gl.bufferData(gl.ARRAY_BUFFER, starBuffer, gl.STATIC_DRAW);
